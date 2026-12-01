@@ -245,7 +245,7 @@ Google dans `reviews.google` pour afficher le lien Google). Un avis s'affiche si
 (Facebook/Google) ou `consent: true` (avis obtenu directement). Avant la mise en avant :
 validation par la conformité d'iA ; l'en-tête du fichier détaille la marche à suivre.
 
-**Vidéo d'ambiance (fond de la section Confiance)** : `assets/video/confiance-bg-v2.mp4` (MP4 standard, moov en tête : requis pour Safari/iPhone ; un MP4 « fragmenté » issu de MediaRecorder ne se lit pas bien sur iOS)
+**Vidéo d'ambiance (fond de la section Confiance)** : `assets/video/confiance-bg-v3.mp4` (MP4 standard, moov en tête : requis pour Safari/iPhone ; un MP4 « fragmenté » issu de MediaRecorder ne se lit pas bien sur iOS)
 (+ `.webm` en secours) et `confiance-poster.jpg` (image fixe). Boucle muette, voile noir à
 74 % pour garder le texte lisible, vidéo « collée » à l'écran pendant qu'on défile dans la
 section. Elle ne se charge et ne joue que lorsque la section est visible, et reste sur

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Test vidéo (temporaire)</title>
+<style>
+  body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:0;padding:12px;background:#111;color:#eee}
+  h1{font-size:16px;margin:0 0 8px} h2{font-size:14px;margin:16px 0 6px;color:#C6A15B}
+  video{width:100%;max-width:240px;background:#333;display:block;border-radius:8px}
+  pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:8px;border-radius:6px;font-size:12px;margin:6px 0}
+  button{font-size:16px;padding:10px 14px;margin:6px 6px 0 0}
+</style>
+</head>
+<body>
+<h1>Test vidéo — page temporaire</h1>
+<p>Fais une capture d'écran de toute la page et envoie-la.</p>
+<pre id="env"></pre>
+
+<h2>A. Lecture automatique (comme sur le site)</h2>
+<video id="a" muted loop playsinline autoplay preload="auto" poster="assets/video/confiance-poster.jpg">
+  <source src="assets/video/confiance-bg-v3.mp4" type="video/mp4">
+</video>
+<pre id="la"></pre>
+
+<h2>B. Lecture lancée par un appui</h2>
+<video id="b" muted loop playsinline preload="metadata" poster="assets/video/confiance-poster.jpg">
+  <source src="assets/video/confiance-bg-v3.mp4" type="video/mp4">
+</video>
+<button id="go">▶ Lire B</button>
+<pre id="lb"></pre>
+
+<script>
+(function(){
+  var env=document.getElementById('env'), v=document.createElement('video');
+  var t=['UA: '+navigator.userAgent];
+  ['video/mp4; codecs="avc1.640020"','video/mp4; codecs="avc1.42E01E"','video/mp4','video/webm; codecs="vp9"'].forEach(function(c){t.push('canPlayType '+c+' = '+(v.canPlayType(c)||'non'));});
+  t.push('Écran: '+screen.width+'x'+screen.height+' | fenêtre: '+innerWidth+'x'+innerHeight);
+  t.push('Réduire mouvement: '+matchMedia('(prefers-reduced-motion: reduce)').matches);
+  env.textContent=t.join('\n');
+
+  function watch(id,logId){
+    var el=document.getElementById(id), log=document.getElementById(logId), lines=[];
+    function add(s){lines.push(s);log.textContent=lines.slice(-14).join('\n');}
+    ['loadstart','loadedmetadata','loadeddata','canplay','playing','pause','stalled','suspend','waiting','ended'].forEach(function(e){
+      el.addEventListener(e,function(){add(e+'  t='+el.currentTime.toFixed(2)+' prêt='+el.readyState);});
+    });
+    el.addEventListener('error',function(){var er=el.error;add('ERREUR code='+(er&&er.code)+' '+(er&&er.message||''));});
+    return add;
+  }
+  var addA=watch('a','la'), addB=watch('b','lb');
+  var a=document.getElementById('a');
+  a.muted=true;
+  var p=a.play(); if(p&&p.then){p.then(function(){addA('play() accepté');},function(e){addA('play() REFUSÉ: '+e.name+' '+e.message);});}
+  setInterval(function(){ if(!a.paused) addA('lecture… t='+a.currentTime.toFixed(1)); },3000);
+  document.getElementById('go').addEventListener('click',function(){
+    var b=document.getElementById('b'); b.muted=true;
+    var q=b.play(); if(q&&q.then){q.then(function(){addB('play() accepté');},function(e){addB('play() REFUSÉ: '+e.name+' '+e.message);});}
+  });
+})();
+</script>
+</body>
+</html>
