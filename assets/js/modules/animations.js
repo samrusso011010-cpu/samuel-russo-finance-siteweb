@@ -184,16 +184,28 @@ window.SRF = window.SRF || {};
       v.muted = true; // requis pour l'autoplay (certains navigateurs lisent l'attribut trop tard)
       if (still) { v.removeAttribute('autoplay'); v.pause(); return; }
 
+      // La lecture démarre grâce à l'attribut HTML « autoplay » (natif). Sur iPhone/Safari,
+      // une lecture lancée par script au défilement est REFUSÉE (NotAllowedError) alors que
+      // l'autoplay natif fonctionne : on ne dépend donc plus du script pour démarrer, et on ne
+      // met jamais la vidéo en pause nous-mêmes (une reprise par script serait refusée aussi).
+      // Les navigateurs suspendent déjà d'eux-mêmes une vidéo muette hors écran.
       function play() {
+        if (!v.paused) return;
         var p = v.play();
-        if (p && p.catch) p.catch(function () { /* autoplay refusé (ex. mode économie d'énergie iOS) : le poster reste affiché */ });
+        if (p && p.catch) p.catch(function () { /* refusé (ex. mode économie d'énergie iOS) : le poster reste affiché */ });
       }
 
-      if (!('IntersectionObserver' in window)) { play(); return; }
-      var io2 = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { if (en.isIntersecting) play(); else v.pause(); });
-      }, { threshold: 0.05 });
-      io2.observe(v.closest('section') || v);
+      // Filet de sécurité : si le navigateur n'a pas démarré la lecture (ou l'a suspendue),
+      // on réessaie quand la section devient visible et au premier geste du visiteur.
+      play();
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) play(); });
+        }, { threshold: 0.05 }).observe(v.closest('section') || v);
+      }
+      ['touchstart', 'pointerdown', 'keydown'].forEach(function (evt) {
+        window.addEventListener(evt, play, { once: true, passive: true });
+      });
     });
   }
 
